@@ -18,5 +18,7 @@ El registro de usuarios permitirá acceso identificado y futuras funciones de co
 ## Diseño de conexión segura
 El contrato inicial de comunicación está documentado en [`docs/api-segura.md`](docs/api-segura.md). Define el flujo de publicación, permisos, rutas propuestas, control de duplicados y reintentos sin conexión. Es un diseño, no una API desplegada.
 
+La revisión del formato de datos observado en el Analizador está en [`docs/formato-analizador.md`](docs/formato-analizador.md). Se documentó la diferencia entre partidos anotados y encuentros del calendario, y la necesidad de un paso explícito de validación y publicación.
+
 ## Estado
 Estructura inicial en desarrollo. La conexión real requiere configurar el servidor y confirmar el formato exacto de publicación del Analizador.
