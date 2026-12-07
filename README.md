@@ -26,5 +26,8 @@ La galería ya cuenta con una interfaz de reproductor integrado para videos y pu
 ## Backend y seguridad
 La plataforma seleccionada es Supabase. La arquitectura, roles y medidas de seguridad están descritos en [`docs/backend-supabase.md`](docs/backend-supabase.md). El proyecto de nube y la API aún no están desplegados.
 
+## Base de datos Supabase
+La migración inicial y las instrucciones para crear el proyecto, ejecutar el esquema y asignar el primer administrador están en [`docs/instalacion-supabase.md`](docs/instalacion-supabase.md). El SQL se encuentra en [`supabase/migrations/202612060001_initial_schema.sql`](supabase/migrations/202612060001_initial_schema.sql). El esquema está preparado en el repositorio, pero debe ejecutarse en un proyecto Supabase del propietario antes de que exista una base de datos activa.
+
 ## Estado
 Estructura inicial en desarrollo. La conexión real requiere configurar el servidor y confirmar el formato exacto de publicación del Analizador.
