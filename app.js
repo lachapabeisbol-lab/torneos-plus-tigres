@@ -22,7 +22,7 @@ function renderGallery(){
  host.querySelectorAll('[data-filter]').forEach(btn=>btn.addEventListener('click',()=>{host.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===btn));show(mediaItems.filter(x=>btn.dataset.filter==='all'||x.kind===btn.dataset.filter))}));
  show(mediaItems);
 }
-document.getElementById('loginBtn').addEventListener('click',()=>alert('El registro e inicio de sesión se habilitarán cuando conectemos el servicio seguro de usuarios.'));
+
 const updateBtn=document.getElementById('updateBtn');
 let applyingUpdate=false;
 if('serviceWorker'in navigator){
