@@ -15,5 +15,8 @@ El Analizador Tigres será el origen de los resultados y estadísticas oficiales
 
 El registro de usuarios permitirá acceso identificado y futuras funciones de colaboración y moderación. La conexión al servidor y la sincronización se implementarán después de definir y probar la API.
 
+## Diseño de conexión segura
+El contrato inicial de comunicación está documentado en [`docs/api-segura.md`](docs/api-segura.md). Define el flujo de publicación, permisos, rutas propuestas, control de duplicados y reintentos sin conexión. Es un diseño, no una API desplegada.
+
 ## Estado
-Estructura inicial en desarrollo. Las secciones mostrarán contenido pendiente hasta conectar las fuentes oficiales.
+Estructura inicial en desarrollo. La conexión real requiere configurar el servidor y confirmar el formato exacto de publicación del Analizador.
