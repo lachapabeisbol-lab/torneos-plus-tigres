@@ -1,6 +1,6 @@
 # Contrato propuesto de conexión segura
 
-**Estado:** diseño inicial; todavía no hay servidor ni API desplegados.
+**Estado:** contrato de datos v1 revisado contra el Analizador. La Edge Function receptora y la sincronización todavía no están desplegadas. Ver `formato-publicacion-analizador-v1.md`.
 
 ## 1. Separación de aplicaciones
 
