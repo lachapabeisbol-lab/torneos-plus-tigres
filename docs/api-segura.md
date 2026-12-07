@@ -1,75 +1,79 @@
-# Contrato propuesto de conexión segura
+# Conexión segura Analizador → Torneos+
 
-**Estado:** contrato de datos v1 revisado contra el Analizador. La Edge Function receptora y la sincronización todavía no están desplegadas. Ver `formato-publicacion-analizador-v1.md`.
+**Estado:** receptor desplegado en Supabase. La integración de las dos PWAs todavía no está activa.
 
-## 1. Separación de aplicaciones
+## 1. Endpoint activo
 
-- **Analizador Tigres:** conserva los datos originales y es la única fuente autorizada para validar y publicar resultados y estadísticas oficiales.
-- **Torneos+:** consulta y presenta las publicaciones recibidas. No puede crear, editar ni borrar resultados en el Analizador.
-- **Servidor central:** recibe publicaciones autenticadas, valida su estructura, evita duplicados y distribuye la información publicada.
-- Las cuentas de Torneos+ son independientes de las cuentas y los datos del Analizador.
+`POST https://fgtjlevdnzqsxpkhmzkk.supabase.co/functions/v1/receive-analizador-publication`
 
-## 2. Flujo de publicación
+- Requiere JWT válido de Supabase (verificación de plataforma activada).
+- Requiere que el usuario esté autenticado, tenga el correo administrador confirmado `ewyderek@gmail.com` y perfil `admin` con estado `active`.
+- El navegador debe enviar el JWT de sesión en `Authorization: Bearer <access_token>` y la clave publicable del proyecto en `apikey`.
+- La clave service-role/secret nunca se envía al cliente.
+- CORS limitado al origen de GitHub Pages de este proyecto.
+- Solo método POST (además del preflight OPTIONS).
 
-1. El responsable valida el partido en el Analizador.
-2. El Analizador prepara una publicación con identificador único, torneo, partido, versión del esquema y datos oficiales.
-3. Si no hay conexión, conserva la publicación pendiente localmente para reintentar más tarde.
-4. El servidor autentica la aplicación emisora y valida que la publicación esté marcada como validada.
-5. El servidor registra la publicación de forma idempotente: reenviar el mismo identificador no crea un segundo resultado.
-6. Torneos+ consulta las publicaciones disponibles y actualiza su vista.
-7. El servidor conserva fecha, identificador y resultado de cada intento para auditoría.
+## 2. Paquete v1 aceptado
 
-## 3. Rutas de API propuestas
+El cuerpo JSON debe tener esta estructura:
 
-Todas las rutas usarán HTTPS. Los nombres son una propuesta de diseño, no direcciones activas.
+```json
+{
+  "schemaVersion": 1,
+  "publicationId": "UUID único conservado para reintentos",
+  "source": "tigres-analizador",
+  "tournamentSlug": "wilmer-chadi-2026-2027",
+  "match": {
+    "sourceMatchId": "ID estable del encuentro",
+    "date": "AAAA-MM-DD",
+    "group": "A",
+    "homeTeam": "Nombre oficial exacto",
+    "awayTeam": "Nombre oficial exacto",
+    "homeScore": 5,
+    "awayScore": 3,
+    "status": "validated",
+    "sourceUpdatedAt": "2026-12-07T18:30:00.000Z"
+  }
+}
+```
 
-| Método y ruta | Uso | Permiso |
-|---|---|---|
-| POST /v1/publicaciones/partidos | Recibir un resultado oficial | Aplicación Analizador autenticada |
-| GET /v1/torneos | Consultar torneos publicados | Lectura pública o sesión válida, según política |
-| GET /v1/torneos/{torneoId}/partidos | Consultar partidos y resultados | Lectura |
-| GET /v1/torneos/{torneoId}/posiciones | Consultar clasificación publicada | Lectura |
-| GET /v1/publicaciones/{publicacionId} | Consultar estado de una publicación | Aplicación emisora autorizada |
+Los valores del marcador son solo ilustrativos. No representan resultados reales.
 
-Las rutas administrativas de usuarios, galerías, enlaces, historia y reglamentos se definirán por separado y no tendrán permiso para escribir resultados deportivos.
+## 3. Validaciones
 
-## 4. Sobre de publicación
+- Solo acepta el torneo autorizado `wilmer-chadi-2026-2027`.
+- Solo admite los grupos A o B.
+- Los dos equipos deben existir con el nombre oficial exacto y pertenecer al grupo indicado. No aplica equivalencias aproximadas.
+- Los marcadores deben ser enteros, no negativos y distintos.
+- El estado debe ser `validated`.
+- El identificador de publicación debe ser UUID.
+- El mismo `publicationId` se reconoce como duplicado; una actualización más antigua se rechaza.
+- Los resultados aceptados se guardan en `official_matches`; los intentos se registran en `publication_audit`.
 
-Cada envío incluirá, como mínimo:
+## 4. Respuestas principales
 
-- `schemaVersion`: versión del formato.
-- `publicationId`: identificador único generado para esa publicación.
-- `tournamentId`: identificador estable del torneo.
-- `matchId`: identificador estable del partido.
-- `status`: debe ser `validated`.
-- `publishedAt`: fecha y hora de publicación.
-- `source`: identificación de la aplicación Analizador.
-- `data`: contenido oficial del partido, según el formato que se confirme al terminar de revisar el código fuente del Analizador.
+- `200`: aceptado o reintento duplicado.
+- `400`: paquete inválido.
+- `401`: falta autenticación válida.
+- `403`: cuenta sin autorización.
+- `409`: actualización antigua.
+- `422`: nombre de equipo no reconocido exactamente.
+- `500`: error interno o de guardado.
 
-No se fijan todavía los campos internos de `data`: deben corresponder exactamente a los datos reales que el Analizador valida y exporta. No se deben inventar ni reconstruir estadísticas en el servidor.
+## 5. Protección de datos
 
-## 5. Seguridad y permisos
+- La función usa la clave de servicio solo en el entorno privado de Supabase, después de comprobar la identidad y el perfil del administrador.
+- Ninguna clave secreta se guarda en el repositorio ni en la PWA.
+- Torneos+ no recibe permisos para editar ni borrar los resultados oficiales.
+- Los datos del Analizador no se borran ni se modifican; el servidor recibe únicamente una copia enviada de forma explícita.
 
-- HTTPS obligatorio.
-- Credenciales privadas guardadas en el servidor; nunca incrustadas en el código público ni en una APK.
-- Tokens de corta duración y permisos mínimos.
-- Identidad de aplicación distinta de la identidad de cada usuario.
-- Validación de esquema, torneo, partido y estado antes de aceptar un envío.
-- Restricciones de base de datos para impedir duplicados por `publicationId` y controlar versiones por partido.
-- Registro de auditoría y copias de seguridad.
-- Torneos+ tendrá permisos de lectura para datos deportivos oficiales; no tendrá permisos de escritura ni borrado sobre ellos.
-- Las funciones de registro, revisión, suspensión y moderación de usuarios se administrarán separadamente.
+## 6. Pendiente antes de activar el envío real
 
-## 6. Reintentos y conexión intermitente
+1. Hacer prueba controlada con la sesión de administrador y un partido ficticio; verificar aceptación, duplicado y rechazo.
+2. Definir IDs persistentes para partidos reprogramados.
+3. Aprobar las equivalencias de nombres del calendario con el catálogo oficial.
+4. Implementar cálculo de posiciones en el servidor según el reglamento.
+5. Conectar Torneos+ en modo lectura.
+6. Añadir al Analizador el botón «Validar y publicar» y la cola offline.
 
-El Analizador mantendrá una cola local de publicaciones pendientes. Tras recuperar Internet, reintentará los envíos de forma segura. El servidor responderá si la publicación fue aceptada, ya existía o necesita revisión. Un fallo de red no debe borrar la publicación pendiente.
-
-## 7. Decisiones pendientes antes de activar la API
-
-1. Confirmar el formato exacto de exportación del Analizador y los identificadores estables de torneo y partido.
-2. Crear el proyecto de nube y configurar sus credenciales de forma privada.
-3. Implementar y probar la recepción autenticada, la idempotencia y el registro de auditoría.
-4. Implementar la lectura en Torneos+.
-5. Probar envíos repetidos, desconexión, reintentos y permisos antes de conectar el Analizador real.
-
-**Regla permanente:** Torneos+ y Tigres Beisbol Manager seguirán siendo aplicaciones independientes. La API solo transporta publicaciones oficiales autorizadas.
+**Situación actual:** función ACTIVE; torneo aún en borrador; cero resultados recibidos; sincronización real desactivada.
