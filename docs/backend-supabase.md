@@ -38,4 +38,4 @@ El servidor no aceptará como publicación oficial un partido solamente por tene
 
 ## Estado
 
-Supabase está seleccionado como arquitectura recomendada, pero todavía no se ha creado un proyecto en la cuenta del propietario, no hay credenciales ni API desplegada y no se ha activado ninguna sincronización. Esos pasos se harán de forma explícita y con las claves privadas fuera de GitHub.
+El proyecto Supabase ya está creado y activo. Se preparó como borrador el torneo «11.º Torneo Wilmer Chadi» (temporada 2026-2027) y su catálogo de 19 equipos: 10 del Grupo A y 9 del Grupo B. El torneo permanece en estado `draft`; no está publicado. La Edge Function receptora, la autenticación técnica del Analizador y la lectura desde Torneos+ todavía no están desplegadas. No se ha activado ninguna sincronización ni se han enviado resultados reales.
