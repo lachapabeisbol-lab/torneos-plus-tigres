@@ -25,11 +25,15 @@ function startActivityTracking(user,newLogin=false){
  if(!window.torneosActivityVisibilityHandler){window.torneosActivityVisibilityHandler=()=>{if(!document.hidden){const current=supabase.auth.getSession();current.then(({data})=>recordActivity(data.session?.user,false))}};document.addEventListener('visibilitychange',window.torneosActivityVisibilityHandler)}
 }
 function setAdminView(enabled){
- const sections=[document.querySelector('.hero'),document.querySelector('.section-head'),menu,detail,document.querySelector('.notice')];
- sections.forEach(section=>{if(section)section.hidden=enabled});
+ const hero=document.querySelector('.hero'),sectionHead=document.querySelector('.section-head'),notice=document.querySelector('.notice');
+ if(hero)hero.hidden=enabled;
+ if(sectionHead)sectionHead.hidden=enabled;
+ if(menu)menu.hidden=enabled;
+ if(detail)detail.hidden=true;
+ if(notice)notice.hidden=enabled;
  adminPanel.hidden=!enabled;
- if(enabled){sessionStorage.setItem('torneos_admin_view','1');adminBtn.textContent='Panel ADMIN';login.textContent='Cuenta administradora'}
- else{sessionStorage.removeItem('torneos_admin_view');adminBtn.textContent='Administración';login.textContent='Mi cuenta · ADMIN'}
+ if(enabled){sessionStorage.setItem('torneos_admin_view','1');adminBtn.textContent='ADMINISTRADOR ACTIVO'}
+ else{sessionStorage.removeItem('torneos_admin_view');adminBtn.textContent='Administración'}
 }
 let mode='signin';
 function say(t,k=''){msg.textContent=t;msg.dataset.kind=k}
