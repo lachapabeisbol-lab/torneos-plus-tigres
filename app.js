@@ -22,4 +22,33 @@ function renderGallery(){
  host.querySelectorAll('[data-filter]').forEach(btn=>btn.addEventListener('click',()=>{host.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===btn));show(mediaItems.filter(x=>btn.dataset.filter==='all'||x.kind===btn.dataset.filter))}));
  show(mediaItems);
 }
-document.getElementById('loginBtn').addEventListener('click',()=>alert('El registro e inicio de sesión se habilitarán cuando conectemos el servicio seguro de usuarios.'));if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));}
+document.getElementById('loginBtn').addEventListener('click',()=>alert('El registro e inicio de sesión se habilitarán cuando conectemos el servicio seguro de usuarios.'));
+const updateBtn=document.getElementById('updateBtn');
+let applyingUpdate=false;
+if('serviceWorker'in navigator){
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(applyingUpdate)window.location.reload()});
+ window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));
+}
+updateBtn.addEventListener('click',async()=>{
+ if(!('serviceWorker'in navigator)){alert('Este navegador no permite actualizar la aplicación desde aquí. Abre Torneos+ con Internet y recarga la página.');return}
+ updateBtn.disabled=true;updateBtn.textContent='Buscando…';
+ try{
+  const registration=await navigator.serviceWorker.getRegistration('./');
+  if(!registration){await navigator.serviceWorker.register('./service-worker.js');updateBtn.textContent='Recargando…';window.location.reload();return}
+  applyingUpdate=true;
+  await registration.update();
+  if(registration.waiting){registration.waiting.postMessage({type:'SKIP_WAITING'});updateBtn.textContent='Instalando…';return}
+  if(registration.installing){
+   updateBtn.textContent='Instalando…';
+   registration.installing.addEventListener('statechange',function(){
+    if(this.state==='activated'&&!navigator.serviceWorker.controller){applyingUpdate=false;window.location.reload()}
+   });
+   return;
+  }
+  applyingUpdate=false;updateBtn.disabled=false;updateBtn.textContent='↻ Actualizar';
+  alert('Ya tienes la versión más reciente de Torneos+.');
+ }catch(error){
+  applyingUpdate=false;updateBtn.disabled=false;updateBtn.textContent='↻ Actualizar';
+  alert('No se pudo comprobar la actualización. Conéctate a Internet e inténtalo nuevamente.');
+ }
+});
