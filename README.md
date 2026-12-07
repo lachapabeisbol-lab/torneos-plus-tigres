@@ -20,5 +20,11 @@ El contrato inicial de comunicación está documentado en [`docs/api-segura.md`]
 
 La revisión del formato de datos observado en el Analizador está en [`docs/formato-analizador.md`](docs/formato-analizador.md). Se documentó la diferencia entre partidos anotados y encuentros del calendario, y la necesidad de un paso explícito de validación y publicación.
 
+## Galería y reproducción multimedia
+La galería ya cuenta con una interfaz de reproductor integrado para videos y publicaciones compatibles. Su diseño y limitaciones están documentados en [`docs/galeria-multimedia.md`](docs/galeria-multimedia.md).
+
+## Backend y seguridad
+La plataforma seleccionada es Supabase. La arquitectura, roles y medidas de seguridad están descritos en [`docs/backend-supabase.md`](docs/backend-supabase.md). El proyecto de nube y la API aún no están desplegados.
+
 ## Estado
 Estructura inicial en desarrollo. La conexión real requiere configurar el servidor y confirmar el formato exacto de publicación del Analizador.
