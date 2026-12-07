@@ -217,7 +217,7 @@ drop policy if exists "profile update own display" on public.profiles;
 create policy "profile update own display" on public.profiles
 for update to authenticated
 using (user_id = (select auth.uid()) and account_status <> 'blocked')
-with check (user_id = (select auth.uid()) and role = 'member');
+with check (user_id = (select auth.uid()));
 
 drop policy if exists "admin manage profiles" on public.profiles;
 create policy "admin manage profiles" on public.profiles
