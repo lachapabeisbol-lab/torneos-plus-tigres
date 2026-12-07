@@ -1,7 +1,7 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm';
 const supabase=createClient('https://fgtjlevdnzqsxpkhmzkk.supabase.co','sb_publishable_mXRgR5kgaMdbiw_AmAQcWA_CwqSa5XV');
 const $=id=>document.getElementById(id),dialog=$('authDialog'),form=$('authForm'),recoveryForm=$('passwordRecoveryForm'),login=$('loginBtn'),msg=$('authMessage'),nameField=$('nameField'),nameInput=$('authName'),email=$('authEmail'),password=$('authPassword'),submit=$('authSubmit'),toggle=$('authModeToggle'),logout=$('authLogout'),forgot=$('authForgot');
-const adminBtn=$('adminBtn'),adminPanel=$('adminPanel'),adminUsers=$('adminUsers'),adminStats=$('adminStats'),adminMessage=$('adminMessage');
+const adminBtn=$('adminBtn'),adminPanel=$('adminPanel'),adminUsers=$('adminUsers'),adminStats=$('adminStats'),adminMessage=$('adminMessage'),menu=$('menuGrid'),detail=$('detail');
 const redirectUrl='https://lachapabeisbol-lab.github.io/torneos-plus-tigres/';
 let mode='signin';
 function say(t,k=''){msg.textContent=t;msg.dataset.kind=k}
