@@ -1,5 +1,5 @@
-const CACHE='torneos-plus-shell-v14';
-const ASSETS=['./','./index.html','./styles.css','./app.js','./manifest.json','./icon.svg','./auth.js','./calendario.js'];
+const CACHE='torneos-plus-shell-v15';
+const ASSETS=['./','./index.html','./styles.css','./app.js','./manifest.json','./icon.svg','./auth.js','./calendario.js','./transferencia-calendario.js'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('torneos-plus-')&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
 self.addEventListener('message',event=>{if(event.data&&event.data.type==='SKIP_WAITING')self.skipWaiting()});
