@@ -136,7 +136,7 @@ async function importFile(file, host) {
       source_updated_at: pkg.exported_at || null,
       payload: {
         ...(previous?.payload || {}),
-        ...(match.payload || {}),
+        original_group: match.payload?.original_group || null,
         source_app: SOURCE_APP,
         source_match_id: match.source_match_id,
         transfer_schema_version: 1,
@@ -186,10 +186,15 @@ async function importFile(file, host) {
   window.dispatchEvent(new CustomEvent('torneosplus:calendar-imported'));
 }
 
+let adminCheckComplete = false;
+let adminCheckPending = false;
+
 function mountImportPanel() {
   const host = $('officialCalendar');
-  if (!host || host.querySelector('#calendarImportPanel')) return;
+  if (!host || host.querySelector('#calendarImportPanel') || adminCheckComplete || adminCheckPending) return;
+  adminCheckPending = true;
   isActiveAdmin().then(isAdmin => {
+    adminCheckComplete = true;
     if (!isAdmin || !host.isConnected || host.querySelector('#calendarImportPanel')) return;
     const panel = document.createElement('section');
     panel.id = 'calendarImportPanel';
@@ -231,12 +236,12 @@ function mountImportPanel() {
 
     panel.append(title, description, summary, button, input, status);
     host.prepend(panel);
-  }).catch(() => {});
+  }).catch(() => { adminCheckComplete = true; }).finally(() => { adminCheckPending = false; });
 }
 
 const observer = new MutationObserver(mountImportPanel);
 observer.observe(document.body, { childList: true, subtree: true });
-supabase.auth.onAuthStateChange(() => mountImportPanel());
+supabase.auth.onAuthStateChange(() => { adminCheckComplete = false; mountImportPanel(); });
 mountImportPanel();
 window.addEventListener('torneosplus:calendar-imported', () => {
   const host = $('officialCalendar');
