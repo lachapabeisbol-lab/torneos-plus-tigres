@@ -10,3 +10,14 @@
 .admin-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
 .admin-stat{min-height:82px}
 @media(max-width:520px){.admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Calendario conectado */
+.calendar-connection-head{margin:1.5rem 0 1rem;padding:1.2rem;border:1px solid rgba(240,120,24,.35);border-radius:16px;background:rgba(240,120,24,.06)}
+.calendar-connection-head h3{margin:.25rem 0 .5rem}
+.calendar-connection-head p{line-height:1.5}
+.calendar-summary{font-weight:700;margin:1rem 0}
+.calendar-match-list{display:grid;gap:.7rem;margin:1rem 0 1.5rem}
+.calendar-match{display:grid;gap:.35rem;padding:1rem;border:1px solid var(--line,rgba(255,255,255,.12));border-radius:12px;background:rgba(255,255,255,.025)}
+.calendar-match small,.calendar-match span{color:var(--muted,#aaa);font-size:.85rem}
+.calendar-match b{font-size:1.02rem}
