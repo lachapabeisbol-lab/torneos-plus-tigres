@@ -40,7 +40,7 @@ async function showCalendar() {
       isAdmin = profile?.role === 'admin' && profile?.account_status === 'active';
     }
     const { data, error } = await supabase.from('scheduled_matches')
-      .select('source_match_id,match_date,start_time,end_time,group_name,home_team_name,away_team_name,schedule_status,tournaments!inner(name,slug,status)')
+      .select('source_match_id,match_date,start_time,end_time,group_name,home_team_name,away_team_name,schedule_status,payload,tournaments!inner(name,slug,status)')
       .eq('tournaments.slug', TOURNAMENT)
       .order('match_date', { ascending: true })
       .order('start_time', { ascending: true });
@@ -57,7 +57,7 @@ async function showCalendar() {
     if (!rows.length) {
       const note = node('div', undefined, 'pending-note');
       note.append(node('b', 'La conexión con el calendario está preparada, pero todavía no hay encuentros importados.'));
-      note.append(node('p', 'El archivo actual del Analizador contiene 67 encuentros: 35 en fechas del grupo A y 32 en fechas del grupo B. Cuatro encuentros aparecen dentro de fechas marcadas como grupo B, pero enfrentan a dos equipos del grupo A: 08/11 Piratas–Habana Vieja; 14/11 Varona–Calle 13; 22/11 Tigres–Carlos P.S.; 28/11 La Familia–Santa Fe. Si esos cuatro no forman parte de la programación oficial, quedan exactamente 63 encuentros (35 del A y 28 del B).'));
+      note.append(node('p', 'El calendario base contiene 63 encuentros (35 del grupo A y 28 del B). Se añadieron también los 4 partidos reprogramados por inclemencias del clima, para un total de 67. Los cuatro quedan clasificados en el grupo A aunque su nueva fecha aparezca dentro de una jornada del grupo B.'));
       note.append(node('p', 'Cuando se confirme la lista definitiva de 63, se podrá sincronizar sin tocar los datos locales del Analizador.'));
       host.append(note);
       return;
@@ -83,6 +83,7 @@ async function showCalendar() {
         card.append(node('span', match.schedule_status === 'published' ? 'Publicado' :
           match.schedule_status === 'postponed' ? 'Reprogramado' :
           match.schedule_status === 'cancelled' ? 'Cancelado' : 'En revisión'));
+        if (match.payload?.rescheduled_due_to_weather) card.append(node('small', 'Reprogramado por inclemencias del clima'));
         section.append(card);
       }
       host.append(section);
