@@ -75,6 +75,7 @@ function resolveTeam(name, teams) {
 
 async function importFile(file, host) {
   if (!file) return;
+  if (!await isActiveAdmin()) throw new Error('Solo una cuenta administradora activa puede importar el calendario.');
   setMessage(host, 'Leyendo y validando el archivo…');
   let pkg;
   try {
@@ -252,7 +253,12 @@ function mountImportPanel() {
 
 const observer = new MutationObserver(mountImportPanel);
 observer.observe(document.body, { childList: true, subtree: true });
-supabase.auth.onAuthStateChange(() => { adminCheckComplete = false; adminAuthorized = false; mountImportPanel(); });
+supabase.auth.onAuthStateChange((_event, session) => {
+  adminCheckComplete = false;
+  adminAuthorized = false;
+  if (!session) document.getElementById('calendarImportPanel')?.remove();
+  mountImportPanel();
+});
 mountImportPanel();
 window.addEventListener('torneosplus:calendar-imported', () => {
   const host = $('officialCalendar');
