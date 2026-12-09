@@ -99,3 +99,5 @@ menu?.addEventListener('click', event => {
   const card = event.target.closest('[data-section="calendario"]');
   if (card) showCalendar();
 });
+
+window.addEventListener('torneosplus:calendar-imported', () => showCalendar());
