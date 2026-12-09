@@ -57,7 +57,7 @@ async function showCalendar() {
     if (!rows.length) {
       const note = node('div', undefined, 'pending-note');
       note.append(node('b', 'La conexión con el calendario está preparada, pero todavía no hay encuentros importados.'));
-      note.append(node('p', 'El archivo actual del Analizador contiene 67 encuentros (35 del grupo A y 32 del B). La cifra que se indicó para la programación final es 63. No se importaron los 67 para evitar publicar cuatro encuentros posiblemente incorrectos.'));
+      note.append(node('p', 'El archivo actual del Analizador contiene 67 encuentros: 35 en fechas del grupo A y 32 en fechas del grupo B. Cuatro encuentros aparecen dentro de fechas marcadas como grupo B, pero enfrentan a dos equipos del grupo A: 08/11 Piratas–Habana Vieja; 14/11 Varona–Calle 13; 22/11 Tigres–Carlos P.S.; 28/11 La Familia–Santa Fe. Si esos cuatro no forman parte de la programación oficial, quedan exactamente 63 encuentros (35 del A y 28 del B).'));
       note.append(node('p', 'Cuando se confirme la lista definitiva de 63, se podrá sincronizar sin tocar los datos locales del Analizador.'));
       host.append(note);
       return;
