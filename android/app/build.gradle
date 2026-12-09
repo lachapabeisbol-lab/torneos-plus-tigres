@@ -13,4 +13,15 @@ android {
         versionCode 11
         versionName '0.1.10'
     }
+
+    // Variante de prueba: se instala junto a la versión estable sin reemplazarla.
+    flavorDimensions += 'canal'
+    productFlavors {
+        vp {
+            dimension 'canal'
+            applicationIdSuffix '.vp'
+            versionCode 12
+            versionName '0.1.10-VP'
+        }
+    }
 }
