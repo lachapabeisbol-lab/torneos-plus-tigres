@@ -188,60 +188,71 @@ async function importFile(file, host) {
 
 let adminCheckComplete = false;
 let adminCheckPending = false;
+let adminAuthorized = false;
 
 function mountImportPanel() {
   const host = $('officialCalendar');
-  if (!host || host.querySelector('#calendarImportPanel') || adminCheckComplete || adminCheckPending) return;
-  adminCheckPending = true;
-  isActiveAdmin().then(isAdmin => {
-    adminCheckComplete = true;
-    if (!isAdmin || !host.isConnected || host.querySelector('#calendarImportPanel')) return;
-    const panel = document.createElement('section');
-    panel.id = 'calendarImportPanel';
-    panel.className = 'calendar-import-panel';
+  if (!host || host.querySelector('#calendarImportPanel')) return;
+  if (!adminCheckComplete) {
+    if (adminCheckPending) return;
+    adminCheckPending = true;
+    isActiveAdmin().then(isAdmin => {
+      adminCheckComplete = true;
+      adminAuthorized = isAdmin;
+      if (adminAuthorized) mountImportPanel();
+    }).catch(() => {
+      adminCheckComplete = true;
+      adminAuthorized = false;
+    }).finally(() => { adminCheckPending = false; });
+    return;
+  }
+  if (!adminAuthorized || !host.isConnected) return;
 
-    const title = document.createElement('h3');
-    title.textContent = 'Recepción desde Tigres Analizador';
-    const description = document.createElement('p');
-    description.textContent = 'Importa el archivo JSON del calendario. Torneos+ guardará una copia propia; no tiene acceso para modificar el Analizador.';
-    const summary = document.createElement('p');
-    summary.id = 'calendarImportSummary';
-    summary.textContent = 'Importación manual y controlada · Solo calendario.';
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.textContent = 'Seleccionar archivo del Analizador';
-    const input = document.createElement('input');
-    input.type = 'file';
-    input.accept = 'application/json,.json';
-    input.hidden = true;
-    const status = document.createElement('p');
-    status.id = 'calendarImportStatus';
-    status.setAttribute('role', 'status');
-    status.setAttribute('aria-live', 'polite');
+  const panel = document.createElement('section');
+  panel.id = 'calendarImportPanel';
+  panel.className = 'calendar-import-panel';
 
-    button.addEventListener('click', () => input.click());
-    input.addEventListener('change', async () => {
-      const file = input.files?.[0];
-      if (!file) return;
-      button.disabled = true;
-      try {
-        await importFile(file, panel);
-      } catch (error) {
-        setMessage(panel, error?.message || 'No se pudo recibir el calendario.', 'error');
-      } finally {
-        button.disabled = false;
-        input.value = '';
-      }
-    });
+  const title = document.createElement('h3');
+  title.textContent = 'Recepción desde Tigres Analizador';
+  const description = document.createElement('p');
+  description.textContent = 'Importa el archivo JSON del calendario. Torneos+ guardará una copia propia; no tiene acceso para modificar el Analizador.';
+  const summary = document.createElement('p');
+  summary.id = 'calendarImportSummary';
+  summary.textContent = 'Importación manual y controlada · Solo calendario.';
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = 'Seleccionar archivo del Analizador';
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = 'application/json,.json';
+  input.hidden = true;
+  const status = document.createElement('p');
+  status.id = 'calendarImportStatus';
+  status.setAttribute('role', 'status');
+  status.setAttribute('aria-live', 'polite');
 
-    panel.append(title, description, summary, button, input, status);
-    host.prepend(panel);
-  }).catch(() => { adminCheckComplete = true; }).finally(() => { adminCheckPending = false; });
+  button.addEventListener('click', () => input.click());
+  input.addEventListener('change', async () => {
+    const file = input.files?.[0];
+    if (!file) return;
+    button.disabled = true;
+    try {
+      await importFile(file, panel);
+    } catch (error) {
+      setMessage(panel, error?.message || 'No se pudo recibir el calendario.', 'error');
+    } finally {
+      button.disabled = false;
+      input.value = '';
+    }
+  });
+
+  panel.append(title, description, summary, button, input, status);
+  host.prepend(panel);
 }
 
 const observer = new MutationObserver(mountImportPanel);
 observer.observe(document.body, { childList: true, subtree: true });
-supabase.auth.onAuthStateChange(() => { adminCheckComplete = false; mountImportPanel(); });
+supabase.auth.onAuthStateChange(() => { adminCheckComplete = false; adminAuthorized = false; mountImportPanel(); });
 mountImportPanel();
 window.addEventListener('torneosplus:calendar-imported', () => {
   const host = $('officialCalendar');
