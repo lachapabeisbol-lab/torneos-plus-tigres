@@ -51,7 +51,7 @@ public class MainActivity extends Activity {
                         "window.__tigresVpReceiverLoaded = true;" +
                         "var script = document.createElement('script');" +
                         "script.type = 'module';" +
-                        "script.src = 'https://cdn.jsdelivr.net/gh/lachapabeisbol-lab/torneos-plus-tigres@fa5dbe8dae9bfed100fe8796b4a91ecbc3fa5edb/transferencia-calendario.js';" +
+                        "script.src = 'https://cdn.jsdelivr.net/gh/lachapabeisbol-lab/torneos-plus-tigres@a88d37d815ea4cd64577450a04975feadd337882/transferencia-calendario.js';" +
                         "script.onerror = function() { window.__tigresVpReceiverLoaded = false; };" +
                         "document.head.appendChild(script);" +
                     "})();";
