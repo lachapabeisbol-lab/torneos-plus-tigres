@@ -41,6 +41,25 @@ public class MainActivity extends Activity {
         webView.setWebChromeClient(new WebChromeClient());
         webView.setWebViewClient(new WebViewClient() {
             @Override
+            public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                if (url != null && url.startsWith(HOME)) {
+                    // Solo la variante VP carga el receptor de la rama de prueba.
+                    // La PWA pública estable y el Analizador no se modifican.
+                    String inject = "(function() {" +
+                        "if (window.__tigresVpReceiverLoaded) return;" +
+                        "window.__tigresVpReceiverLoaded = true;" +
+                        "var script = document.createElement('script');" +
+                        "script.type = 'module';" +
+                        "script.src = 'https://cdn.jsdelivr.net/gh/lachapabeisbol-lab/torneos-plus-tigres@fa5dbe8dae9bfed100fe8796b4a91ecbc3fa5edb/transferencia-calendario.js';" +
+                        "script.onerror = function() { window.__tigresVpReceiverLoaded = false; };" +
+                        "document.head.appendChild(script);" +
+                    "})();";
+                    view.evaluateJavascript(inject, null);
+                }
+            }
+
+            @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
                 if ("https".equalsIgnoreCase(uri.getScheme())
