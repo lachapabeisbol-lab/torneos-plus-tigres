@@ -21,6 +21,9 @@ function setMessage(host, message, kind = '') {
   if (!status) return;
   status.textContent = message;
   status.dataset.kind = kind;
+  try {
+    sessionStorage.setItem('torneosplus.vp.calendar.status', JSON.stringify({ message, kind }));
+  } catch {}
 }
 
 async function isActiveAdmin() {
@@ -182,8 +185,11 @@ async function importFile(file, host) {
     'success'
   );
   const summary = host.querySelector('#calendarImportSummary');
-  if (summary) summary.textContent = 'Última recepción: ' + rows.length +
-    ' encuentros · A: ' + (groups.A || 0) + ' · B: ' + (groups.B || 0);
+  if (summary) {
+    summary.textContent = 'Última recepción: ' + rows.length +
+      ' encuentros · A: ' + (groups.A || 0) + ' · B: ' + (groups.B || 0);
+    try { sessionStorage.setItem('torneosplus.vp.calendar.summary', summary.textContent); } catch {}
+  }
   window.dispatchEvent(new CustomEvent('torneosplus:calendar-imported'));
 }
 
@@ -213,6 +219,7 @@ function mountImportPanel() {
   panel.id = 'calendarImportPanel';
   panel.className = 'calendar-import-panel';
 
+  let panelStatusPlaceholder = null;
   const title = document.createElement('h3');
   title.textContent = 'Recepción desde Tigres Analizador';
   const description = document.createElement('p');
@@ -220,6 +227,22 @@ function mountImportPanel() {
   const summary = document.createElement('p');
   summary.id = 'calendarImportSummary';
   summary.textContent = 'Importación manual y controlada · Solo calendario.';
+  try {
+    const savedSummary = sessionStorage.getItem('torneosplus.vp.calendar.summary');
+    const savedStatus = sessionStorage.getItem('torneosplus.vp.calendar.status');
+    if (savedSummary) summary.textContent = savedSummary;
+    if (savedStatus) {
+      const state = JSON.parse(savedStatus);
+      const savedMessage = document.createElement('p');
+      savedMessage.id = 'calendarImportStatus';
+      savedMessage.setAttribute('role', 'status');
+      savedMessage.setAttribute('aria-live', 'polite');
+      savedMessage.textContent = state.message || '';
+      savedMessage.dataset.kind = state.kind || '';
+      // Se añade después de crear el resto de controles.
+      panelStatusPlaceholder = savedMessage;
+    }
+  } catch {}
   const button = document.createElement('button');
   button.type = 'button';
   button.textContent = 'Seleccionar archivo del Analizador';
@@ -247,6 +270,10 @@ function mountImportPanel() {
     }
   });
 
+  if (panelStatusPlaceholder) {
+    status.textContent = panelStatusPlaceholder.textContent;
+    status.dataset.kind = panelStatusPlaceholder.dataset.kind || '';
+  }
   panel.append(title, description, summary, button, input, status);
   host.prepend(panel);
 }
