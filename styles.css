@@ -21,3 +21,12 @@
 .calendar-match{display:grid;gap:.35rem;padding:1rem;border:1px solid var(--line,rgba(255,255,255,.12));border-radius:12px;background:rgba(255,255,255,.025)}
 .calendar-match small,.calendar-match span{color:var(--muted,#aaa);font-size:.85rem}
 .calendar-match b{font-size:1.02rem}
+
+/* Accesos de reproducción y funciones futuras */
+.menu-card-disabled{cursor:not-allowed;opacity:.72;filter:saturate(.55)}
+.menu-card-disabled:hover{transform:none;border-color:var(--line);background:var(--panel)}
+.development-tag{position:absolute;right:16px;bottom:16px;padding:6px 8px;border:1px solid #777;color:#c5c5c5;font-size:9px;letter-spacing:1px;font-weight:800}
+.replay-content{margin:24px 0 40px}
+.replay-intro>p{color:var(--muted);line-height:1.6}
+.replay-empty{margin-top:20px;padding:22px;border:1px solid var(--line);border-left:3px solid var(--gold);background:var(--panel);font-size:13px;line-height:1.7;color:var(--white)}
+.replay-offline-note{font-size:11px;color:var(--muted)}
