@@ -61,6 +61,7 @@ function detalleEvento(ev){
 }
 function drawPlayer(root){
  parar();root.replaceChildren();
+ const back=el("button","back-btn","← Volver a juegos");back.type="button";back.addEventListener("click",()=>{selected=null;current=0;mostrar()});root.append(back);
  if(!selected){root.append(el("p","replay-empty","Selecciona un juego para comenzar."));return}
  const m=selected.match,head=el("div","replay-game-head");
  head.append(el("h3","",((m.homeTeam||"Tigres de Marianao BC")+" vs. "+(m.awayTeam||m.opponent||"Rival"))));
