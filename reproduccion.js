@@ -1,6 +1,8 @@
 (function(){
 "use strict";
 const DB_NAME="torneos-plus-replays-v1", STORE="games", VERSION=1;
+const REPLAY_API="https://fgtjlevdnzqsxpkhmzkk.supabase.co/functions/v1/list-published-game-replays";
+const PUBLIC_KEY="sb_publishable_mXRgR5kgaMdbiw_AmAQcWA_CwqSa5XV";
 let dbPromise=null, selected=null, current=0, timer=null;
 const labels={
  plate_appearance:"Comparecencia al bate",single:"Hit sencillo",double:"Doble",triple:"Triple",home_run:"Jonrón",
@@ -87,17 +89,36 @@ function drawPlayer(root){
  play.onclick=()=>{if(timer){parar();paint();return}if(current>=events.length-1)current=0;paint();timer=setInterval(step,2200);play.textContent="Ⅱ Pausar"};
  paint();
 }
-function mostrar(){
+async function sincronizar(){
+ if(!navigator.onLine)return 0;
+ const response=await fetch(REPLAY_API,{method:"GET",headers:{apikey:PUBLIC_KEY},cache:"no-store"});
+ if(!response.ok)throw new Error("Servidor de reproducciones: HTTP "+response.status);
+ const result=await response.json();
+ if(!result||result.ok!==true||!Array.isArray(result.items))throw new Error("Respuesta de reproducciones no válida.");
+ let saved=0;
+ for(const item of result.items){if(validar(item.payload)){await guardarPaquete(item.payload);saved++}}
+ return saved;
+}
+async function mostrar(){
  const root=document.getElementById("replayContent");if(!root)return;
- parar();root.replaceChildren(el("p","","Buscando juegos guardados en este dispositivo…"));
+ parar();root.replaceChildren(el("p","","Actualizando la biblioteca de partidos…"));
+ let onlineError="";
+ if(navigator.onLine){try{await sincronizar()}catch(err){onlineError=err.message||"No se pudo actualizar desde Internet."}}
  listar().then(games=>{
   root.replaceChildren();
-  const bar=el("div","replay-library-head");bar.append(el("p","","Juegos disponibles en este dispositivo"));
+  const bar=el("div","replay-library-head");
+  bar.append(el("p","",games.length+" juego(s) guardado(s) en este dispositivo"));
+  if(onlineError)bar.append(el("small","replay-offline-note","No se pudo actualizar en línea; se muestran las copias guardadas. "+onlineError));
+  else if(navigator.onLine)bar.append(el("small","replay-offline-note","Biblioteca sincronizada."));
   const list=el("div","replay-game-list");
-  if(!games.length){root.append(el("div","replay-empty","Todavía no hay juegos sincronizados ni descargados para reproducir. Cuando se publique un partido desde el Analizador, aparecerá aquí. Para verlo sin conexión, primero debe haberse guardado en este dispositivo."));return}
+  if(!games.length){root.append(bar,el("div","replay-empty",navigator.onLine?
+   "Todavía no hay juegos publicados para reproducir. Cuando el Analizador publique un partido validado, aparecerá aquí.":
+   "No hay juegos guardados en este dispositivo. Conéctate para descargar las reproducciones publicadas y poder verlas después sin conexión."));return}
   games.forEach(game=>{const m=game.match||{},b=el("button","replay-game-card",((m.homeTeam||"Tigres de Marianao BC")+" vs. "+(m.awayTeam||m.opponent||"Rival"))+" · "+(m.date||"Sin fecha"));b.type="button";b.addEventListener("click",()=>{selected=game;current=0;drawPlayer(root)});list.append(b)});
   root.append(bar,list);
  }).catch(err=>root.replaceChildren(el("p","replay-empty","No se pudo abrir el almacenamiento offline: "+err.message)));
 }
-window.TorneosReplay={mostrar,guardarPaquete,listar};
+window.addEventListener("online",()=>{const root=document.getElementById("replayContent");if(root&&!root.hidden)mostrar()});
+document.addEventListener("visibilitychange",()=>{const root=document.getElementById("replayContent");if(!document.hidden&&navigator.onLine&&root&&!root.hidden)mostrar()});
+window.TorneosReplay={mostrar,guardarPaquete,listar,sincronizar};
 })();
