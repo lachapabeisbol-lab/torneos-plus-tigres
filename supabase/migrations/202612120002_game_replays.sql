@@ -48,4 +48,11 @@ using (
 drop policy if exists "admin read all game replays" on public.game_replays;
 create policy "admin read all game replays"
 on public.game_replays for select to authenticated
-using ((select public.is_admin()));
+using (
+  exists (
+    select 1 from public.profiles p
+    where p.user_id = (select auth.uid())
+      and p.role = 'admin'
+      and p.account_status = 'active'
+  )
+);
