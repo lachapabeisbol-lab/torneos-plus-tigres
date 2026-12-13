@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect width="512" height="512" rx="96" fill="#101114"/>
+<rect x="30" y="30" width="452" height="452" rx="78" fill="none" stroke="#d9a441" stroke-width="12"/>
+<path d="M105 145h185v58h-62v166h-62V203h-61z" fill="#f5f3ed"/>
+<path d="M324 202h83v54h-83zM324 281h83v54h-83z" fill="#d9a441"/>
+<path d="M300 202h20v133h-20z" fill="#d9a441"/>
+<text x="256" y="430" text-anchor="middle" font-family="Arial,sans-serif" font-size="28" font-weight="700" letter-spacing="8" fill="#d9a441">BY TIGRES</text>
+</svg>
