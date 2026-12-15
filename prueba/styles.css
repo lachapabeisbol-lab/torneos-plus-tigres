@@ -43,3 +43,5 @@
 .replay-game-list{display:grid;gap:9px;margin-top:15px}
 .replay-game-card{padding:15px;text-align:left;color:var(--white);background:var(--panel);border:1px solid var(--line);font:inherit;cursor:pointer}
 .replay-game-card:hover{border-color:var(--gold)}
+
+.team-directory{display:grid;gap:16px;margin-top:18px}.team-search-controls{display:grid;grid-template-columns:minmax(0,2fr) minmax(180px,1fr);gap:10px;margin:16px 0}.team-search-controls input,.team-search-controls select{width:100%;min-width:0;padding:13px 14px;border:1px solid #555;border-radius:10px;background:#17191e;color:#fff;font:inherit}.team-roster-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.team-roster-card{padding:15px;border:1px solid #393d45;border-radius:12px;background:#17191e}.team-roster-card h4{margin:0 0 5px;color:#ffd36a}.team-roster-card p{margin:0 0 8px;color:#b8bdc7}.team-roster-card ul{margin:0;padding-left:20px;display:grid;gap:6px}.team-roster-card li{padding-left:2px}.team-roster-card li small{display:block;color:#aab0bb;margin-top:2px}@media(max-width:560px){.team-search-controls{grid-template-columns:1fr}}
