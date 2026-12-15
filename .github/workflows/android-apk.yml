@@ -28,6 +28,7 @@ jobs:
           node --check prueba/reproduccion.js
           node --check prueba/catalogo.js
           node --check prueba/calendario.js
+          node --check prueba/service-worker.js
           node --input-type=module --check < prueba/calendario.js
           node --input-type=module --check < prueba/catalogo.js
       - name: Checkout Analizador synchronization branch
@@ -42,6 +43,7 @@ jobs:
           node --check analizador/buscador-jugadores-grupo.js
           node --check analizador/calendario-torneo.js
           node --check analizador/catalogo-sync.js
+          node --check analizador/service-worker.js
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
