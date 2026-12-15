@@ -1,9 +1,5 @@
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm';
-
-const supabase = createClient(
-  'https://fgtjlevdnzqsxpkhmzkk.supabase.co',
-  'sb_publishable_mXRgR5kgaMdbiw_AmAQcWA_CwqSa5XV'
-);
+const SUPABASE_URL = 'https://fgtjlevdnzqsxpkhmzkk.supabase.co';
+const API_KEY = 'sb_publishable_mXRgR5kgaMdbiw_AmAQcWA_CwqSa5XV';
 const CACHE_KEY = 'torneos-plus-analizador-catalog-v1';
 const TOURNAMENT = 'wilmer-chadi-2026-2027';
 let currentCatalog = null;
@@ -30,10 +26,11 @@ async function obtenerCatalogo(force = false) {
   if (!force && currentCatalog) return currentCatalog;
   if (navigator.onLine) {
     try {
-      const { data, error } = await supabase.from('analizador_catalog_publications')
-        .select('payload,published_at,source_updated_at,status')
-        .eq('status', 'published').maybeSingle();
-      if (error) throw error;
+      const url = SUPABASE_URL + '/rest/v1/analizador_catalog_publications?select=payload,published_at,source_updated_at,status&status=eq.published&limit=1';
+      const response = await fetch(url, { headers: { apikey: API_KEY }, cache: 'no-store' });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      const rows = await response.json();
+      const data = Array.isArray(rows) ? rows[0] : null;
       if (data && data.payload && data.payload.tournamentSlug === TOURNAMENT) {
         currentCatalog = { payload: data.payload, publishedAt: data.published_at, sourceUpdatedAt: data.source_updated_at };
         localStorage.setItem(CACHE_KEY, JSON.stringify(currentCatalog));
@@ -134,9 +131,5 @@ async function refreshAndNotify() {
 }
 window.addEventListener('online', refreshAndNotify);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && navigator.onLine) refreshAndNotify(); });
-try {
-  supabase.channel('torneos-analizador-catalog-watch')
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'analizador_catalog_publications' }, refreshAndNotify)
-    .subscribe();
-} catch (error) { console.warn('No se pudo activar la actualización en tiempo real:', error.message); }
-window.TorneosCatalogo = { obtenerCatalogo, mostrarEquipos, supabase };
+const refreshTimer = window.setInterval(() => { if (navigator.onLine) refreshAndNotify(); }, 30000);
+window.TorneosCatalogo = { obtenerCatalogo, mostrarEquipos };
