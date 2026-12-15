@@ -3,7 +3,7 @@ name: Build Torneos+ Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, actualizacion-apk-prueba-reproduccion]
     paths:
       - 'android/**'
       - '.github/workflows/android-apk.yml'
@@ -32,7 +32,7 @@ jobs:
       - name: Upload installable APK
         uses: actions/upload-artifact@v4
         with:
-          name: Torneos-Plus-By-TIGRES-debug-APK
+          name: Torneos-Plus-By-TIGRES-debug-APK-v0.1.11
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
