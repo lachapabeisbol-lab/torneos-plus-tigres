@@ -48,7 +48,7 @@ jobs:
   deploy:
     needs: build
     environment:
-      name: github-pages
+      name: qa-preview
       url: ${{ steps.deployment.outputs.page_url }}preview/
     runs-on: ubuntu-latest
     steps:
