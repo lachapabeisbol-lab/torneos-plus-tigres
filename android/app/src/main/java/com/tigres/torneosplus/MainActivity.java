@@ -12,7 +12,9 @@ import android.content.Intent;
 import android.net.Uri;
 
 public class MainActivity extends Activity {
-    private static final String HOME = "https://lachapabeisbol-lab.github.io/torneos-plus-tigres/";
+    // La APK de prueba abre la edición de Torneos+ destinada a reproducción,
+    // alojada en la carpeta /prueba/ de GitHub Pages. No abre el Analizador.
+    private static final String HOME = "https://lachapabeisbol-lab.github.io/torneos-plus-tigres/prueba/";
     private WebView webView;
 
     @Override
