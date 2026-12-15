@@ -26,7 +26,12 @@ async function obtenerCatalogo(force = false) {
   if (!force && currentCatalog) return currentCatalog;
   if (navigator.onLine) {
     try {
-      const url = SUPABASE_URL + '/rest/v1/analizador_catalog_publications?select=payload,published_at,source_updated_at,status&status=eq.published&limit=1';
+      const params = new URLSearchParams();
+      params.set('select', 'payload,published_at,source_updated_at,status');
+      params.set('status', 'eq.published');
+      params.set('payload->>tournamentSlug', 'eq.' + TOURNAMENT);
+      params.set('limit', '1');
+      const url = SUPABASE_URL + '/rest/v1/analizador_catalog_publications?' + params.toString();
       const response = await fetch(url, { headers: { apikey: API_KEY }, cache: 'no-store' });
       if (!response.ok) throw new Error('HTTP ' + response.status);
       const rows = await response.json();
