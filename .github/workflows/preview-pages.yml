@@ -1,0 +1,57 @@
+name: Deploy isolated Torneos+ QA preview
+
+on:
+  push:
+    branches: [sincronizacion-catalogo-publicacion-prueba]
+    paths:
+      - 'prueba/**'
+      - '.github/workflows/preview-pages.yml'
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout stable site from main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: site
+
+      - name: Checkout QA web app from development branch
+        uses: actions/checkout@v4
+        with:
+          ref: sincronizacion-catalogo-publicacion-prueba
+          path: preview-source
+
+      - name: Add isolated preview without changing stable site files
+        run: |
+          mkdir -p site/preview
+          cp -R preview-source/prueba/. site/preview/
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload site artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}preview/
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy stable site plus isolated QA preview
+        id: deployment
+        uses: actions/deploy-pages@v4
