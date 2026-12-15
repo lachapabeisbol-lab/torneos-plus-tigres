@@ -143,7 +143,11 @@ async function showCalendar() {
   }
 }
 
-window.addEventListener('torneos-catalogo-actualizado', () => {\n  if (!document.getElementById('detail')?.hidden && document.getElementById('officialCalendar')) showCalendar();\n});\n\nmenu?.addEventListener('click', event => {
+window.addEventListener('torneos-catalogo-actualizado', () => {
+  if (!document.getElementById('detail')?.hidden && document.getElementById('officialCalendar')) showCalendar();
+});
+
+menu?.addEventListener('click', event => {
   const card = event.target.closest('[data-section="calendario"]');
   if (card) showCalendar();
 });
