@@ -12,7 +12,7 @@ import android.content.Intent;
 import android.net.Uri;
 
 public class MainActivity extends Activity {
-    private static final String HOME = "https://lachapabeisbol-lab.github.io/torneos-plus-tigres/prueba/";
+    private static final String HOME = "https://lachapabeisbol-lab.github.io/torneos-plus-tigres/preview/";
     private WebView webView;
 
     @Override
