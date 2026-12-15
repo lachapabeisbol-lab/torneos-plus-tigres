@@ -83,7 +83,7 @@ function drawPlayer(root){
   list.replaceChildren();
   events.forEach((ev,i)=>{const li=el("li",i===current?"active":"",detalleEvento(ev));li.addEventListener("click",()=>{parar();current=i;paint()});list.append(li)});
  }
- function step(){if(current<events.length-1){current++;paint()}else parar()}
+ function step(){if(current<events.length-1){current++;paint()}else{parar();paint()}}
  prev.onclick=()=>{parar();current=Math.max(0,current-1);paint()};
  next.onclick=()=>{parar();current=Math.min(events.length-1,current+1);paint()};
  first.onclick=()=>{parar();current=0;paint()};
