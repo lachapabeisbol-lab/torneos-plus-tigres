@@ -15,6 +15,48 @@ function node(tag, text, className) {
   return el;
 }
 
+
+function renderCatalogCalendar(record, host) {
+  const rows = (record.payload.calendar || []).slice().sort((a,b) =>
+    String(a.date).localeCompare(String(b.date)) || String(a.time || '').localeCompare(String(b.time || '')));
+  const heading = node('div', undefined, 'calendar-connection-head');
+  heading.append(node('p', '11.º TORNEO WILMER CHADI · 2026–2027', 'eyebrow'));
+  heading.append(node('h3', 'Calendario del Analizador'));
+  heading.append(node('p', 'Sincronizado automáticamente desde la última publicación del Analizador.'));
+  if (record.publishedAt) heading.append(node('small', 'Última actualización: ' + new Date(record.publishedAt).toLocaleString('es')));
+  host.append(heading);
+  if (!rows.length) { host.append(node('p', 'La última publicación no contiene encuentros.', 'pending-note')); return; }
+  for (const group of ['A','B','Especial']) {
+    const list = rows.filter(item => item.group === group);
+    if (!list.length) continue;
+    host.append(node('h3', group === 'Especial' ? 'Eventos especiales' : 'Grupo ' + group));
+    const section = node('div', undefined, 'calendar-match-list');
+    list.forEach(item => {
+      const card = node('article', undefined, 'calendar-match');
+      const time = item.time ? ' · ' + item.time : '';
+      card.append(node('small', formatCatalogDate(item.date) + time));
+      if (item.type === 'match') {
+        card.append(node('b', item.homeTeam + ' vs. ' + item.awayTeam));
+        const status = item.status === 'finalized' ? 'Resultado final' : 'Pendiente';
+        card.append(node('span', status));
+        if (item.status === 'finalized' && Number.isInteger(item.homeScore) && Number.isInteger(item.awayScore))
+          card.append(node('strong', item.homeScore + ' - ' + item.awayScore));
+      } else if (item.type === 'event') {
+        card.append(node('b', item.event || 'Evento especial'));
+        card.append(node('span', 'Evento · No cuenta para las posiciones'));
+      } else {
+        card.append(node('b', 'Descansa: ' + (item.restingTeam || 'Equipo por confirmar')));
+      }
+      section.append(card);
+    });
+    host.append(section);
+  }
+}
+function formatCatalogDate(value) {
+  const date = new Date(value + 'T00:00:00');
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString('es', { day:'2-digit', month:'long', year:'numeric' });
+}
+
 async function showCalendar() {
   const detail = document.getElementById('detail');
   const pending = document.getElementById('sectionPending');
@@ -38,6 +80,12 @@ async function showCalendar() {
         .select('role,account_status')
         .eq('user_id', userData.user.id).maybeSingle();
       isAdmin = profile?.role === 'admin' && profile?.account_status === 'active';
+    }
+    const publishedCatalog = window.TorneosCatalogo ? await window.TorneosCatalogo.obtenerCatalogo(true) : null;
+    if (publishedCatalog?.payload?.calendar?.length) {
+      host.replaceChildren();
+      renderCatalogCalendar(publishedCatalog, host);
+      return;
     }
     const { data, error } = await supabase.from('scheduled_matches')
       .select('source_match_id,match_date,start_time,end_time,group_name,home_team_name,away_team_name,schedule_status,payload,tournaments!inner(name,slug,status)')
@@ -95,7 +143,7 @@ async function showCalendar() {
   }
 }
 
-menu?.addEventListener('click', event => {
+window.addEventListener('torneos-catalogo-actualizado', () => {\n  if (!document.getElementById('detail')?.hidden && document.getElementById('officialCalendar')) showCalendar();\n});\n\nmenu?.addEventListener('click', event => {
   const card = event.target.closest('[data-section="calendario"]');
   if (card) showCalendar();
 });
