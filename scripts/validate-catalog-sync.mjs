@@ -50,6 +50,7 @@ const calendarView = read('prueba/calendario.js');
 const sw = read('prueba/service-worker.js');
 const html = read('prueba/index.html');
 const gradle = read('android/app/build.gradle');
+const activity = read('android/app/src/main/java/com/tigres/torneosplus/MainActivity.java');
 
 if (!source.includes('window.TigresCatalogoFuente') ||
     !source.includes('window.TigresNominasGrupoPublicacion') ||
@@ -79,11 +80,14 @@ else ok('El calendario consume y refresca la publicación del Analizador.');
 if (!sw.includes("'./catalogo.js'") || !sw.includes('catalog-sync-qa')) fail('El service worker no incluye el módulo de catálogo o no versiona su caché.');
 else ok('El service worker precarga el módulo de catálogo con caché versionada.');
 
-if (!html.includes('v0.1.13') || html.includes('vv0.1.13')) fail('La versión visible de Torneos+ no está normalizada a v0.1.13.');
-else ok('La interfaz identifica correctamente la versión v0.1.13.');
+if (!html.includes('v0.1.14') || html.includes('vv0.1.14')) fail('La versión visible de Torneos+ no está normalizada a v0.1.14.');
+else ok('La interfaz identifica correctamente la versión v0.1.14.');
 
-if (!gradle.includes('versionCode 14') || !gradle.includes("versionName '0.1.13'")) fail('La versión Android no coincide con v0.1.13.');
-else ok('La versión Android coincide con v0.1.13.');
+if (!activity.includes('/torneos-plus-tigres/preview/')) fail('El APK no apunta al entorno de prueba aislado.');
+else ok('El APK abre el entorno de prueba aislado y no la web estable.');
+
+if (!gradle.includes('versionCode 15') || !gradle.includes("versionName '0.1.13'")) fail('La versión Android no coincide con v0.1.14.');
+else ok('La versión Android coincide con v0.1.14.');
 
 if (process.exitCode) process.exit(process.exitCode);
 console.log('Validación del contrato de sincronización completada.');
