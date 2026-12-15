@@ -6,6 +6,7 @@ on:
     branches: [main, sincronizacion-catalogo-publicacion-prueba]
     paths:
       - 'android/**'
+      - 'prueba/**'
       - '.github/workflows/android-apk.yml'
 
 permissions:
@@ -25,8 +26,22 @@ jobs:
         run: |
           node --check prueba/app.js
           node --check prueba/reproduccion.js
+          node --check prueba/catalogo.js
+          node --check prueba/calendario.js
           node --input-type=module --check < prueba/calendario.js
           node --input-type=module --check < prueba/catalogo.js
+      - name: Checkout Analizador synchronization branch
+        uses: actions/checkout@v4
+        with:
+          repository: lachapabeisbol-lab/tigres-beisbol-analizador
+          ref: sincronizacion-calendario-nominas-prueba
+          path: analizador
+      - name: Check Analizador JavaScript
+        run: |
+          node --check analizador/app.js
+          node --check analizador/buscador-jugadores-grupo.js
+          node --check analizador/calendario-torneo.js
+          node --check analizador/catalogo-sync.js
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
