@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101114"><title>Anotación iScore · Torneos+ By TIGRES</title>
+<link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="anotacion-iscore-analizador.css">
+<style>
+body{min-height:100vh}.score-page{max-width:900px;margin:0 auto;padding:18px 16px 48px}.score-page .topline{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.score-page h1{font-size:clamp(24px,5vw,36px);margin:12px 0}.score-page .muted{color:#a6a7ad;line-height:1.5}.score-setup{background:#191b20;border:1px solid #303238;padding:18px;border-radius:12px;margin:18px 0}.score-setup label{display:block;margin:12px 0;color:#e8e5dc;font-size:14px}.score-setup input,.score-setup select{display:block;width:100%;margin-top:6px;padding:12px;border-radius:8px;background:#090a0d;border:1px solid #555;color:#fff;font-size:16px}.score-setup button,.score-page .back{padding:12px 16px;border-radius:8px;border:1px solid #d9a441;background:#d9a441;color:#111;font-weight:800}.score-page .back{background:transparent;color:#d9a441}.score-note{font-size:12px;color:#a6a7ad;margin-top:12px}
+</style>
+</head>
+<body>
+<header class="topbar"><a class="brand" href="index.html"><span class="brand-mark">T+</span><span><b>TORNEOS+</b><small>BY TIGRES</small></span></a><span class="app-version">ANOTACIÓN</span></header>
+<main class="score-page">
+<div class="topline"><button class="back" type="button" onclick="location.href='index.html'">← Torneos+</button><span class="eyebrow">CAPTURA LOCAL · SIN CONEXIÓN</span></div>
+<h1>Anotación del partido</h1>
+<p class="muted">Pantalla iScore compartida con Tigres Analizador. Esta copia de Torneos+ guarda la anotación en este dispositivo y no modifica estadísticas oficiales.</p>
+<section id="setup" class="score-setup">
+<h2>Configurar partido</h2>
+<form id="setupForm">
+<label>Equipo rival<input id="rival" required maxlength="70" placeholder="Nombre del equipo rival"></label>
+<label>Fecha del partido<input id="fecha" type="date" required></label>
+<label>Ubicación de Tigres<select id="tigresSide"><option value="visitor">Tigres visitante · batea primero</option><option value="home">Tigres local · rival batea primero</option></select></label>
+<label>Tipo de alineación<select id="variant"><option value="9_con_L_al_turno">9 jugadores · lanzador al bate</option><option value="9_sin_L_con_BD">9 jugadores · BD</option><option value="10_con_L_y_BA">10 jugadores · lanzador y BA</option><option value="10_con_BA_y_BD">10 jugadores · BA y BD</option></select></label>
+<button type="submit">ABRIR PANTALLA DE ANOTACIÓN</button>
+<p class="score-note">Si no se carga una nómina, se muestran posiciones y turnos como identificación temporal. No se crean estadísticas de jugadores.</p>
+</form>
+</section>
+<section id="commonScreen" hidden><div id="iscoreMount"></div><p class="score-note">La anotación se conserva localmente en esta APK. Para publicar una reproducción se añadirá el proceso de revisión y publicación de Torneos+.</p></section>
+</main>
+<script src="modelo-jugadas-iscore.js"></script>
+<script src="motor-anotacion-juego-prueba.js"></script>
+<script src="anotacion-iscore-analizador.js"></script>
+<script src="anotacion-page.js"></script>
+</body></html>
