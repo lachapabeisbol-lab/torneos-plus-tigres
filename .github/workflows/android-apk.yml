@@ -3,7 +3,7 @@ name: Build Torneos+ Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [prueba-apk-staging]
+    branches: [prueba-apk-staging, pantalla-iscore-torneos-prueba]
     paths:
       - 'android/**'
       - '.github/workflows/android-apk.yml'
