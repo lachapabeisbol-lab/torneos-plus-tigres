@@ -17,6 +17,7 @@ $("setupForm").addEventListener("submit",event=>{
  const localNombre=tigresVisitor?rival:"Tigres de Marianao BC";
  const partido={id:"torneos-"+Date.now(),rival,fecha,visitanteNombre,localNombre,varianteAlineacionCanonica:variant,alineaciones:{visitante:lineup("visitante",variant),local:lineup("local",variant)}};
  $("setup").hidden=true;$("commonScreen").hidden=false;
- window.TigresAnotacionIScoreAnalizador.mount($("iscoreMount"),partido,[],()=>{location.href="index.html";},null,{role:"torneos",storageNamespace:"torneos"});
+ const tigresSide=lineup(tigresVisitor?"visitante":"local",variant).map(x=>({id:x.jugadorId,nombre:x.nombre}));
+ window.TigresAnotacionIScoreAnalizador.mount($("iscoreMount"),partido,tigresSide,()=>{location.href="index.html";},null,{role:"torneos",storageNamespace:"torneos"});
 });
 })();
