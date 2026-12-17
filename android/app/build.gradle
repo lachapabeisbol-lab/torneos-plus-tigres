@@ -11,7 +11,7 @@ android {
         minSdk 23
         targetSdk 35
         versionCode 14
-        versionName 'pv0.1.12'
+        versionName 'pv0.1.13'
     }
 
     buildTypes {
