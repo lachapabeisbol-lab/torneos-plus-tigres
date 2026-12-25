@@ -6,6 +6,7 @@ on:
     branches: [prueba-apk-staging, pantalla-iscore-torneos-prueba]
     paths:
       - 'android/**'
+      - 'prueba/**'
       - '.github/workflows/android-apk.yml'
 
 permissions:
